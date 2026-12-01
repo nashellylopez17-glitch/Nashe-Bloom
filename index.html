@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nashe Bloom · Hábitos y equipo</title>
+<title>Nashe Bloom · Hábitos y ajedrez</title>
 <style>
 :root{color-scheme:dark;--blue:#164de0;--violet:#4b2bbd;--pale:#eef3ff;--muted:#667397}
 *{box-sizing:border-box}
@@ -49,59 +49,47 @@ button{border:1px solid #b5c7ff;background:#fff;color:#17367f;border-radius:22px
 .objective-form textarea{resize:vertical;min-height:70px}
 .objective-empty{padding:16px 0;color:#68769a;font-size:14px}
 
-</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+body{background:#0b1533}.card{background:#182950;color:#edf3ff;border:1px solid #354a75}.muted,.hint,.taskdesc,.objective-meta,.objective-empty{color:#b7c9e8}.level,.points{color:#91b8ff}.hero{display:none}.profilehome{text-align:center}.profilehome img{display:block;width:100%;height:clamp(320px,60vh,560px);border-radius:18px;object-fit:contain;background:#0b1533;border:1px solid #354a75}.profilehome img[hidden]{display:none}.profilehome button{margin:8px}.objective-form{background:#24385f}.task,.objective-item{border-color:#354a75}#chessFrame{width:100%;height:570px;border:0;border-radius:16px;background:#08152c}textarea{width:100%;padding:12px;border-radius:12px;background:white;color:#172653;font:inherit} .noteitem{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 0;border-bottom:1px solid #354a75} .noteitem button{margin:5px} </style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="colibri-192.png">
+<meta name="theme-color" content="#0b1530">
 </head>
 <body>
 <header><div class="logo">✦</div><div><h1>Nashe Bloom</h1><div class="tag">YOUR STORY AWAKENS</div></div></header>
 <main>
-<section class="hero"><div class="eyebrow">✦ TU PROGRESO, TU AVENTURA ✦</div><h2 id="heroTitle">Crea tu aventura</h2><p id="heroText">Crea tu perfil, añade hábitos a tu manera y desbloquea equipo para tu personaje.</p></section>
+<section class="hero"><div class="eyebrow">✦ TU PROGRESO, TU AVENTURA ✦</div><h2 id="heroTitle">Crea tu aventura</h2><p id="heroText">Crea tu perfil y completa hábitos y objetivos para desbloquear piezas de ajedrez.</p></section>
 <section class="card" id="profileCard">
-<h2>🪄 Crea tu perfil</h2><p class="muted">Prototipo local: el perfil y el progreso se guardan en este navegador, no en una cuenta online.</p>
-<label class="field" for="adventurerName">Nombre de aventurero</label><input id="adventurerName" type="text" maxlength="28" value="Aventurera">
-<label class="field" for="characterName">Nombre de tu personaje</label><input id="characterName" type="text" maxlength="28" value="Nashael">
-<label class="field">Clase inicial</label><div class="row" style="flex-wrap:wrap"><label><input type="radio" name="class" value="Arquera" checked> 🏹 Arquera</label><label><input type="radio" name="class" value="Guerrera"> ⚔️ Guerrera</label><label><input type="radio" name="class" value="Maga"> ✨ Maga</label></div>
-<button class="primary" id="createProfile" style="width:100%;margin-top:15px">Comenzar aventura ✨</button>
+<h2>Crea tu perfil</h2><p class="muted">Prototipo local: el perfil y el progreso se guardan en este navegador, no en una cuenta online.</p>
+<label class="field" for="adventurerName">Tu nombre</label><input id="adventurerName" type="text" maxlength="28" value="Aventurera">
+<label class="field" for="motto">Tu frase de motivación</label><input id="motto" type="text" maxlength="180" value="Mi mente es mi estrategia, mi disciplina es mi poder y cada pieza conquistada es el reflejo de mi evolución."><label class="field" for="profilePhoto">Foto de perfil</label><input id="profilePhoto" type="file" accept="image/*"><button class="primary" id="createProfile" style="width:100%;margin-top:15px">Comenzar aventura ✨</button>
 </section>
 <section id="game" class="hidden">
 <section class="card">
-<div class="row between"><h2>🌿 Hola, <span id="greetName">Aventurera</span></h2><button class="small" id="editProfile">Editar perfil</button></div>
-<p class="muted">Tu personaje: <strong id="characterLabel">Nashael</strong> · <span id="classLabel">Arquera</span></p>
+<div class="profilehome"><img id="avatar" hidden alt="Foto de perfil"><div id="avatarPlaceholder" style="font-size:54px;min-height:260px;align-content:center;background:#0b1533;border-radius:18px">👤</div><h2 id="greetName">Aventurera</h2><button class="small" id="editProfile">Editar perfil y foto</button><p id="mottoDisplay" style="font-style:italic;color:#d4e3ff;font-size:17px;line-height:1.6;padding:8px 12px"></p></div>
+
 <div class="row between"><h2>✨ Tu progreso</h2><span class="level" id="levelLabel">Nivel 1</span></div>
-<div class="row between"><span class="muted" id="xpLabel">0 XP total</span><span class="muted" id="nextLabel">50 XP para nivel 2</span></div><div class="xpbar"><div id="xpFill" class="xpfill"></div></div><p class="muted" id="progressText">Tu aventura acaba de comenzar.</p><p class="hint" id="xpGuide">Cada hábito completado suma sus XP. Nivel 2: 50 XP · Nivel 3: 120 XP · Nivel 4: 230 XP · Nivel 5: 350 XP · Nivel 6: 500 XP.</p><button class="small" id="resetDemo" type="button">↻ Reiniciar prueba de hoy</button>
+<div class="row between"><span class="muted" id="xpLabel">0 XP total</span><span class="muted" id="nextLabel">50 XP para nivel 2</span></div><div class="xpbar"><div id="xpFill" class="xpfill"></div></div><p class="muted" id="progressText">Tu aventura acaba de comenzar.</p><p class="hint" id="xpGuide">Cada hábito completado suma sus XP. Nivel 2: 50 XP · Nivel 3: 120 XP · Nivel 4: 230 XP · Nivel 5: 350 XP · Nivel 6: 500 XP.</p>
 </section>
+<section class="card"><h2>♟ Mi ajedrez</h2><p id="chessProgress"></p><iframe id="chessFrame" title="Tablero 3D" src="ajedrez-inicio.html"></iframe></section>
 <section class="card">
 <div class="row between"><h2 class="sectiontitle">🌱 Mis hábitos</h2><span class="level" id="habitCount">0 hábitos</span></div>
-<p class="muted">Añade, modifica o elimina tus propios hábitos. Cada hábito tiene su propia recompensa: si completas dos que dan 15 y 25 XP, ganas 40 XP en total. Cada uno cuenta una sola vez por día.</p>
+<p class="muted">Añade, modifica o elimina tus propios hábitos. Cada hábito tiene su propia recompensa: si completas dos que dan 15 y 25 XP, ganas 40 XP en total. Cada uno suma XP una vez por período, según su frecuencia.</p>
 <form id="habitForm">
 <label class="field" for="habitName">Nombre del hábito</label><input id="habitName" type="text" maxlength="60" placeholder="Ej. Estirar 10 minutos" required>
-<div class="formgrid"><div><label class="field" for="habitXP">XP por completarlo</label><input id="habitXP" type="number" min="1" max="100" value="15" required></div><div><label class="field" for="habitFrequency">Frecuencia</label><select id="habitFrequency"><option value="Diario">Diario</option><option value="Días laborables">Días laborables</option><option value="Semanal">Semanal</option></select></div></div>
+<div class="formgrid"><div><label class="field" for="habitXP">XP por completarlo</label><input id="habitXP" type="number" min="1" max="100" value="15" required></div><div><label class="field" for="habitFrequency">Frecuencia</label><select id="habitFrequency"><option value="Diario">Todos los días</option><option value="Cada dos días">Cada dos días</option><option value="Una vez">Una sola vez</option><option value="Días laborables">Días laborables</option><option value="Semanal">Semanal</option></select></div></div>
 <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="primary" id="saveHabit" type="submit">＋ Agregar hábito</button><button class="small hidden" id="cancelEdit" type="button">Cancelar edición</button></div>
 <input type="hidden" id="editingId" value="">
 </form>
 <p class="hint">Usa «Editar» para cambiar el nombre, los XP o la frecuencia. Los hábitos de ejemplo se pueden editar; los personalizados también se pueden eliminar. Para que el progreso sea justo, cambiar un hábito no vuelve a dar XP por una tarea ya completada hoy.</p>
 <div id="habitList"></div><div id="toast" aria-live="polite"></div>
 </section>
-<section class="card"><h2 class="sectiontitle">🏹 <span id="modelCharacterName">Nashael</span></h2><p class="muted">Modelo 3D base · arrastra para girar</p><div id="viewer"><div class="pill">VISOR 3D</div></div><div id="status" class="status">Preparando personaje…</div><div class="row" style="flex-wrap:wrap;margin:10px 0"><span class="hint" style="font-weight:800">Color de cabello (vista previa):</span><button class="small hair-color" data-color="#1677ff" type="button">💙 Azul eléctrico</button><button class="small hair-color" data-color="#c6cbd6" type="button">🩶 Plateado</button><button class="small hair-color" data-color="#251b35" type="button">🖤 Negro</button><button class="small hair-color" data-color="#7b4de0" type="button">💜 Violeta</button></div><p class="hint">La vista previa cambia el color de los materiales del cabello que detecta el modelo; si el modelo comparte materiales con otras piezas, también podrían cambiar.</p><button id="spin">⟳ Girar automáticamente</button></section>
-<section class="card">
-<h2 class="sectiontitle">🎁 Vestidor y equipo</h2><p class="muted">Completa hábitos para ganar XP. Las piezas se desbloquean por nivel y puedes equipar una recompensa disponible. En esta versión, equipar se guarda como selección; el cambio visual sobre el modelo 3D se conectará después.</p>
-<div id="rewards" class="rewardgrid"></div><p class="note">El cabello, la ropa, las botas y las armas necesitarán piezas 3D compatibles para aparecer realmente sobre el personaje. Esta versión prepara el catálogo, los desbloqueos y el equipo seleccionado.</p>
-</section>
+
 
 <section class="card" id="objectivesCard">
   <div class="row between" style="align-items:flex-start">
-    <div><h2 class="sectiontitle">🗓️ Objetivos</h2><p class="muted">Organiza lo que quieres hacer cada día. Un paso a la vez 💙</p></div>
+    <div><h2 class="sectiontitle">🎯 Objetivos</h2><p class="muted">Organiza lo que quieres hacer cada día. Un paso a la vez 💙</p></div>
     <span class="level" id="objectiveMonthCount">0 pendientes</span>
-  </div>
-  <div class="objectives-calendar">
-    <div class="calendar-head">
-      <button class="small" id="objectivePrevMonth" type="button" aria-label="Mes anterior">‹</button>
-      <div class="calendar-title" id="objectiveMonthLabel">Mes</div>
-      <button class="small" id="objectiveNextMonth" type="button" aria-label="Mes siguiente">›</button>
-    </div>
-    <div class="calendar-grid" id="objectiveCalendar">
-      <div class="calendar-weekday">L</div><div class="calendar-weekday">M</div><div class="calendar-weekday">X</div><div class="calendar-weekday">J</div><div class="calendar-weekday">V</div><div class="calendar-weekday">S</div><div class="calendar-weekday">D</div>
-    </div>
   </div>
   <div style="margin-top:16px;padding-top:12px;border-top:1px solid #dce3f6">
     <div class="row between" style="align-items:flex-start"><h3 style="font-size:17px;margin:0" id="objectiveSelectedDate">Objetivos del día</h3><button class="small primary" id="objectiveAddButton" type="button">＋ Agregar</button></div>
@@ -109,7 +97,8 @@ button{border:1px solid #b5c7ff;background:#fff;color:#17367f;border-radius:22px
     <form id="objectiveForm" class="objective-form hidden">
       <label class="field" for="objectiveName">¿Qué quieres hacer?</label>
       <input id="objectiveName" type="text" maxlength="100" placeholder="Ej. Preparar mi ropa para mañana" required>
-      <label class="field" for="objectiveTime">Hora (opcional)</label>
+      <label class="field" for="objectiveXP">XP por completarlo</label><input id="objectiveXP" type="number" min="1" max="100" value="15" required>
+<label class="field" for="objectiveFrequency">Frecuencia</label><select id="objectiveFrequency"><option value="Diario">Todos los días</option><option value="Cada dos días">Cada dos días</option><option value="Una vez">Una sola vez</option><option value="Días laborables">Días laborables</option><option value="Semanal">Semanal</option></select><label class="field" for="objectiveTime">Hora (opcional)</label>
       <input id="objectiveTime" type="time">
       <label class="field" for="objectiveNotes">Notas (opcional)</label>
       <textarea id="objectiveNotes" maxlength="300" placeholder="Detalles o recordatorios"></textarea>
@@ -122,7 +111,7 @@ button{border:1px solid #b5c7ff;background:#fff;color:#17367f;border-radius:22px
   </div>
 </section>
 
-</section>
+<section class="card"><h2>📝 Notas y tareas</h2><form id="notesForm"><textarea id="noteText" maxlength="1000" required placeholder="Escribe una nota o tarea"></textarea><select id="noteType"><option value="note">Nota</option><option value="task">Tarea</option></select><button class="primary" type="submit">Guardar</button></form><div id="notesList"></div></section></section>
 </main><footer style="text-align:center;padding:0 12px 20px;color:#d7e4ff;font-size:12px">Nashe Bloom · Un paso real a la vez 💙</footer>
 <script>
 const PROFILE_KEY='nasheBloom_profile_demo_v2', STATE_KEY='nasheBloom_profile_progress_v2', LOOK_KEY='nasheBloom_character_look_v1';
@@ -132,7 +121,7 @@ let profile=null,state=freshState();
 try{profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch(e){}
 try{state=JSON.parse(localStorage.getItem(STATE_KEY)||'null')||freshState()}catch(e){state=freshState()}
 if(!state||typeof state!=='object')state=freshState();
-if(state.date!==dayKey()){state.date=dayKey();state.checks={};}
+if(!state.lastDone){state.lastDone={};for(const [id,v] of Object.entries(state.checks||{}))if(v)state.lastDone[id]=state.date||dayKey();} state.date=dayKey();save();
 if(!state.checks)state.checks={};if(!Array.isArray(state.habits))state.habits=[];if(typeof state.xp!=='number')state.xp=0;
 const defaults=[
 {id:'water',name:'Beber 2 litros de agua',xp:20,frequency:'Diario',created:true},
@@ -140,65 +129,49 @@ const defaults=[
 {id:'move',name:'Completar tu ejercicio',xp:25,frequency:'Diario',created:true}
 ];
 if(!state.defaultOverrides)state.defaultOverrides={};
-const catalog=[
-{id:'hair',level:2,emoji:'💙',name:'Cabello azul eléctrico',type:'Cabello'},
-{id:'hairSilver',level:3,emoji:'🩶',name:'Cabello plateado',type:'Cabello'},
-{id:'armor',level:3,emoji:'🛡️',name:'Armadura azul y plateada',type:'Armadura'},
-{id:'boots',level:4,emoji:'🥾',name:'Botas de exploradora',type:'Botas'},
-{id:'aura',level:4,emoji:'✨',name:'Aura mágica azul',type:'Magia'},
-{id:'staff',level:5,emoji:'🪄',name:'Bastón arcano',type:'Arma'},
-{id:'bow',level:5,emoji:'🏹',name:'Arco de energía',type:'Arma'},
-{id:'crown',level:6,emoji:'👑',name:'Diadema de élite',type:'Accesorio'}
-];
+
+function daysBetween(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000)}
+function eligible(freq,last){if(!last)return freq!=='Días laborables'||![0,6].includes(new Date().getDay());const n=daysBetween(last,dayKey());return freq==='Una vez'?false:freq==='Cada dos días'?n>=2:freq==='Semanal'?n>=7:freq==='Días laborables'?n>=1&&![0,6].includes(new Date().getDay()):n>=1;}
 function allHabits(){return [...defaults.map(h=>({...h,...(state.defaultOverrides[h.id]||{})})),...state.habits]}
 function levelFor(x){if(x>=500)return 6;if(x>=350)return 5;if(x>=230)return 4;if(x>=120)return 3;if(x>=50)return 2;return 1}
 function floorXP(l){return ({1:0,2:50,3:120,4:230,5:350,6:500})[l]||500}
 function ceilXP(l){return ({1:50,2:120,3:230,4:350,5:500,6:650})[l]||650}
 function save(){localStorage.setItem(STATE_KEY,JSON.stringify(state))}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function chessCount(x){let sum=0;return [ ...Array(16).fill(30),...Array(4).fill(60),...Array(4).fill(90),...Array(4).fill(120),200,200,300,300].filter(v=>x>=(sum+=v)).length;}
+let pendingPhoto;document.getElementById("profilePhoto").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await createImageBitmap(f);const cv=document.createElement("canvas");const k=Math.min(1,1400/Math.max(im.width,im.height));cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);pendingPhoto=cv.toDataURL("image/jpeg",.8);im.close();if(profile){profile.photo=pendingPhoto;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}}catch{alert("No se pudo abrir la foto");}};
 function render(){
- if(!profile)return;
+ if(!profile)return;if(profile.motto==='Cada pequeño paso me acerca a la mujer que sueño ser.'){profile.motto='Mi mente es mi estrategia, mi disciplina es mi poder y cada pieza conquistada es el reflejo de mi evolución.';localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}const avatar=document.getElementById("avatar");avatar.hidden=!profile.photo;document.getElementById("avatarPlaceholder").hidden=!!profile.photo;if(profile.photo)avatar.src=profile.photo;document.getElementById("mottoDisplay").textContent=profile.motto||"Mi mente es mi estrategia, mi disciplina es mi poder y cada pieza conquistada es el reflejo de mi evolución.";
  document.getElementById('profileCard').classList.add('hidden');document.getElementById('game').classList.remove('hidden');
- document.getElementById('heroTitle').textContent='Tu aventura comienza, '+profile.character;
- document.getElementById('heroText').textContent=profile.adventurer+' · '+profile.kind+' · Cada objetivo cumplido te acerca a nuevas recompensas.';
- document.getElementById('greetName').textContent=profile.adventurer;document.getElementById('characterLabel').textContent=profile.character;document.getElementById('modelCharacterName').textContent=profile.character;document.getElementById('classLabel').textContent=profile.kind;
+ document.getElementById('heroTitle').textContent='Tu progreso, '+profile.adventurer;
+ document.getElementById('heroText').textContent='Cada objetivo cumplido te acerca a nuevas piezas.';
+ document.getElementById('greetName').textContent=profile.adventurer;
  const lvl=levelFor(state.xp),lo=floorXP(lvl),hi=ceilXP(lvl);
  document.getElementById('levelLabel').textContent='Nivel '+lvl;document.getElementById('xpLabel').textContent=state.xp+' XP total';document.getElementById('nextLabel').textContent=state.xp>=hi?'¡Nivel máximo de prueba!':(hi-state.xp)+' XP para nivel '+(lvl+1);document.getElementById('xpFill').style.width=Math.min(100,((state.xp-lo)/(hi-lo))*100)+'%';
- document.getElementById('progressText').textContent=lvl===1?'Tu aventura acaba de comenzar.':lvl<3?'¡Vas creciendo! Sigue acumulando XP.':'¡Tu constancia está haciendo evolucionar a '+profile.character+'!';
- renderHabits();renderRewards();
+ document.getElementById('progressText').textContent=lvl===1?'Tu aventura acaba de comenzar.':lvl<3?'¡Vas creciendo! Sigue acumulando XP.':'¡Tu constancia desbloquea nuevas piezas!';
+ renderHabits();document.getElementById('chessFrame').contentWindow.postMessage({type:'nashe-xp'},location.origin);document.getElementById('chessProgress').textContent=state.xp+' / 2560 XP · '+chessCount(state.xp)+' de 32 piezas';
 }
 function renderHabits(){
  const list=document.getElementById('habitList');list.innerHTML='';
  const habits=allHabits();document.getElementById('habitCount').textContent=habits.length+' hábitos';
  habits.forEach(h=>{
-  const checked=!!state.checks[h.id],row=document.createElement('div');row.className='task';
-  const cb=document.createElement('input');cb.type='checkbox';cb.checked=checked;cb.disabled=checked;cb.setAttribute('aria-label','Completar '+h.name);
-  const completeHabit=()=>{if(state.checks[h.id])return;state.checks[h.id]=true;state.xp+=Number(h.xp)||0;save();render();document.getElementById('toast').textContent='¡+'+h.xp+' XP! Hábito completado. 💙';};
+  const last=state.lastDone[h.id],checked=!!last&&!eligible(h.frequency,last),row=document.createElement('div');row.className='task';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=checked;cb.disabled=!eligible(h.frequency,last);cb.setAttribute('aria-label','Completar '+h.name);
+  const completeHabit=()=>{if(!eligible(h.frequency,state.lastDone[h.id]))return;state.lastDone[h.id]=dayKey();state.date=dayKey();state.checks[h.id]=true;state.xp+=Number(h.xp)||0;save();render();document.getElementById('toast').textContent='¡+'+h.xp+' XP! Hábito completado. 💙';};
   cb.addEventListener('change',completeHabit);
   const body=document.createElement('div');body.className='taskbody';
-  body.innerHTML='<div class="taskname">'+safe(h.name)+'</div><div class="taskdesc">'+safe(h.frequency)+' · '+(checked?'Completado hoy':'Objetivo diario')+'</div>';
+  body.innerHTML='<div class="taskname">'+safe(h.name)+'</div><div class="taskdesc">'+safe(h.frequency)+' · '+(checked?'Completado · esperando próxima fecha':cb.disabled?'No disponible hoy':'Disponible hoy')+'</div>';
   const points=document.createElement('span');points.className='points';points.textContent='+'+h.xp+' XP';
   row.append(cb,body,points);row.addEventListener('click',ev=>{if(ev.target===row||ev.target===body||ev.target.classList.contains('taskname')||ev.target.classList.contains('taskdesc')){if(!cb.checked&&!cb.disabled){cb.checked=true;completeHabit();}}});
   {const actions=document.createElement('div');actions.className='row';actions.style.gap='5px';const edit=document.createElement('button');edit.className='small';edit.textContent='Editar';edit.onclick=()=>startEdit(h);actions.append(edit);if(!h.created){const del=document.createElement('button');del.className='small danger';del.textContent='Eliminar';del.onclick=()=>deleteHabit(h);actions.append(del);}row.append(actions);}
   list.append(row);
  });
 }
-function renderRewards(){
- const area=document.getElementById('rewards');area.innerHTML='';const lvl=levelFor(state.xp);
- catalog.forEach(r=>{
-  const unlocked=lvl>=r.level, equipped=state.equipped===r.id;
-  const div=document.createElement('div');div.className='reward '+(unlocked?'unlocked':'locked')+(equipped?' equipped':'');
-  div.innerHTML='<div class="emoji">'+(unlocked?r.emoji:'🔒')+'</div><strong>'+safe(r.name)+'</strong><small>'+safe(r.type)+' · '+(unlocked?'Desbloqueado en nivel '+r.level:'Se abre en nivel '+r.level)+'</small>';
-  const b=document.createElement('button');b.className='small';b.textContent=unlocked?(equipped?'Seleccionado ✓':'Equipar'):'Bloqueado';b.disabled=!unlocked;
-  b.onclick=()=>{state.equipped=r.id;save();renderRewards();if(r.id==='hair')applyHairColor('#1677ff');if(r.id==='hairSilver')applyHairColor('#c6cbd6');document.getElementById('toast').textContent='¡'+r.name+' seleccionado! Si el material del cabello puede identificarse, verás el cambio en el visor.'};
-  div.append(b);area.append(div);
- });
-}
 function startEdit(h){
  document.getElementById('habitName').value=h.name;document.getElementById('habitXP').value=h.xp;document.getElementById('habitFrequency').value=h.frequency;document.getElementById('editingId').value=h.id;document.getElementById('saveHabit').textContent='Guardar cambios';document.getElementById('cancelEdit').classList.remove('hidden');document.getElementById('habitName').focus();
 }
 function resetHabitForm(){document.getElementById('habitForm').reset();document.getElementById('habitXP').value=15;document.getElementById('editingId').value='';document.getElementById('saveHabit').textContent='＋ Agregar hábito';document.getElementById('cancelEdit').classList.add('hidden')}
-function deleteHabit(h){if(!confirm('¿Eliminar el hábito "'+h.name+'"? El XP ya ganado no se quitará.'))return;state.habits=state.habits.filter(x=>x.id!==h.id);delete state.checks[h.id];save();render();document.getElementById('toast').textContent='Hábito eliminado.'}
+function deleteHabit(h){if(!confirm('¿Eliminar el hábito "'+h.name+'"? El XP ya ganado no se quitará.'))return;state.habits=state.habits.filter(x=>x.id!==h.id);delete state.checks[h.id];delete state.lastDone[h.id];save();render();document.getElementById('toast').textContent='Hábito eliminado.'}
 document.getElementById('habitForm').addEventListener('submit',e=>{
  e.preventDefault();const name=document.getElementById('habitName').value.trim(),xp=Math.max(1,Math.min(100,Number(document.getElementById('habitXP').value)||15)),frequency=document.getElementById('habitFrequency').value,editing=document.getElementById('editingId').value;
  if(!name)return;
@@ -207,32 +180,16 @@ document.getElementById('habitForm').addEventListener('submit',e=>{
  save();resetHabitForm();render();
 });
 document.getElementById('cancelEdit').addEventListener('click',resetHabitForm);
-document.getElementById('resetDemo').addEventListener('click',()=>{if(!confirm('¿Reiniciar la prueba de hoy? Se desmarcarán los hábitos y se restará el XP ganado por ellos hoy.'))return;let earned=0;for(const h of allHabits()){if(state.checks[h.id])earned+=Number(h.xp)||0;}state.xp=Math.max(0,state.xp-earned);state.checks={};save();render();document.getElementById('toast').textContent='Prueba de hoy reiniciada. Ya puedes marcar los hábitos otra vez.';});
 document.getElementById('createProfile').addEventListener('click',()=>{
- profile={adventurer:document.getElementById('adventurerName').value.trim()||'Aventurera',character:document.getElementById('characterName').value.trim()||'Mi personaje',kind:document.querySelector('input[name="class"]:checked').value};
- localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));render();
+ profile={...profile,adventurer:document.getElementById('adventurerName').value.trim()||'Aventurera',motto:document.getElementById('motto').value.trim()};
+ if(pendingPhoto)profile.photo=pendingPhoto;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));render();
 });
 document.getElementById('editProfile').addEventListener('click',()=>{
- document.getElementById('adventurerName').value=profile.adventurer;document.getElementById('characterName').value=profile.character;document.querySelectorAll('input[name="class"]').forEach(el=>el.checked=el.value===profile.kind);document.getElementById('game').classList.add('hidden');document.getElementById('profileCard').classList.remove('hidden');
+ document.getElementById('adventurerName').value=profile.adventurer;document.getElementById('motto').value=profile.motto||'Mi mente es mi estrategia, mi disciplina es mi poder y cada pieza conquistada es el reflejo de mi evolución.';document.getElementById('game').classList.add('hidden');document.getElementById('profileCard').classList.remove('hidden');
 });
-if(profile){document.getElementById('adventurerName').value=profile.adventurer;document.getElementById('characterName').value=profile.character;document.querySelectorAll('input[name="class"]').forEach(el=>el.checked=el.value===profile.kind);render()}
+if(profile){document.getElementById('adventurerName').value=profile.adventurer;document.getElementById('motto').value=profile.motto||'Mi mente es mi estrategia, mi disciplina es mi poder y cada pieza conquistada es el reflejo de mi evolución.';render()}
 </script>
-<script type="module">
-import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-const box=document.getElementById('viewer'),status=document.getElementById('status');const scene=new THREE.Scene();scene.background=new THREE.Color(0x101943);
-const camera=new THREE.PerspectiveCamera(35,box.clientWidth/box.clientHeight,.1,1000);camera.position.set(0,1.55,4.7);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(box.clientWidth,box.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;box.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xcbdcff,0x27304d,2.1));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(3,5,4);scene.add(key);const fill=new THREE.DirectionalLight(0x4d83ff,1.7);fill.position.set(-4,2,-3);scene.add(fill);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(1.25,64),new THREE.MeshStandardMaterial({color:0x234be5,metalness:.35,roughness:.45}));floor.rotation.x=-Math.PI/2;floor.position.y=-.015;scene.add(floor);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.018,8,80),new THREE.MeshBasicMaterial({color:0x93d8ff}));ring.rotation.x=Math.PI/2;ring.position.y=.008;scene.add(ring);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);controls.minDistance=2;controls.maxDistance=8;controls.maxPolarAngle=Math.PI*.92;
-let model=null,spinning=false;const hairOriginals=[];const loader=new GLTFLoader(),draco=new DRACOLoader();
-function looksLikeHair(obj){const s=((obj.name||'')+' '+(obj.material?(Array.isArray(obj.material)?obj.material.map(m=>m.name).join(' '):obj.material.name||''):'')).toLowerCase();return /hair|cabello|ponytail|braid|bang|fringe|pelo/.test(s)}
-function applyHairColor(hex){if(!model){status.textContent='El personaje aún está cargando; inténtalo de nuevo en un momento.';return}let targets=[];model.traverse(obj=>{if(!obj.isMesh||!obj.material)return;if(looksLikeHair(obj)){targets.push(obj)}});if(!targets.length){status.textContent='Este modelo no identifica el cabello por nombre. La selección queda guardada, pero este modelo necesita separar el material del pelo para cambiarlo sin afectar otras piezas.';return}const color=new THREE.Color(hex);targets.forEach(obj=>{const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(mat=>{if(!mat.userData.nasheBloomHairOriginal)mat.userData.nasheBloomHairOriginal=mat.color?mat.color.clone():new THREE.Color(0xffffff);if(mat.color)mat.color.copy(color);if(mat.emissive)mat.emissive.lerp(color,0.12);mat.needsUpdate=true})});status.textContent='Color de cabello actualizado en la vista 3D.';try{localStorage.setItem(LOOK_KEY,hex)}catch(e){}}
-document.querySelectorAll('.hair-color').forEach(btn=>btn.addEventListener('click',()=>applyHairColor(btn.dataset.color)));
-draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/');loader.setDRACOLoader(draco);loader.setMeshoptDecoder(MeshoptDecoder);
-loader.load('./nashael-arquera-cabello-azul.glb',g=>{model=g.scene;model.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(model),size=b.getSize(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z);if(max>0)model.scale.setScalar(2.45/max);model.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(model),c=b2.getCenter(new THREE.Vector3());model.position.x-=c.x;model.position.y-=c.y;model.position.z-=c.z;model.updateMatrixWorld(true);scene.add(model);const b3=new THREE.Box3().setFromObject(model);model.position.y-=b3.min.y;controls.target.set(0,1.05,0);controls.update();status.textContent='¡Personaje cargado! Arrastra para girarlo.';let savedLook=null;try{savedLook=localStorage.getItem(LOOK_KEY)}catch(e){}if(savedLook)applyHairColor(savedLook);},p=>{if(p.total)status.textContent='Cargando personaje… '+Math.round(p.loaded/p.total*100)+'%';},e=>{console.error(e);status.textContent='No se pudo cargar el modelo 3D. Revisa que el GLB siga en la raíz del repositorio.'});
-document.getElementById('spin').addEventListener('click',()=>{spinning=!spinning;document.getElementById('spin').textContent=spinning?'⏸ Detener giro':'⟳ Girar automáticamente'});function animate(){requestAnimationFrame(animate);if(spinning&&model)model.rotation.y+=.006;controls.update();renderer.render(scene,camera)}animate();new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}).observe(box);
-
+<script>
 /* ===== Objetivos con calendario: almacenamiento independiente ===== */
 const OBJECTIVES_KEY='nasheBloom_objectives_calendar_v1';
 let objectiveItems=[];
@@ -240,6 +197,7 @@ try {
   const storedObjectives=JSON.parse(localStorage.getItem(OBJECTIVES_KEY)||'[]');
   objectiveItems=Array.isArray(storedObjectives)?storedObjectives:[];
 } catch(e) { objectiveItems=[]; }
+objectiveItems.forEach(item=>{if(item.done&&item.xpAwarded===undefined)item.xpAwarded=true;});
 let objectiveSelected=localDateKey(new Date());
 let objectiveMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let objectiveEditingId=null;
@@ -294,18 +252,20 @@ function renderObjectiveCalendar(){
   }
 }
 function renderObjectiveList(){
+  for(const item of objectiveItems){item.frequency=item.frequency||'Una vez';if(item.xpAwarded&&!item.lastDone)item.lastDone=item.date||dayKey();if(item.lastDone&&eligible(item.frequency,item.lastDone)){item.done=false;item.xpAwarded=false;}}saveObjectives();
   const list=document.getElementById('objectiveList');
   const d=parseLocalDate(objectiveSelected);
-  document.getElementById('objectiveSelectedDate').textContent='Objetivos · '+d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
-  const items=objectivesForDate(objectiveSelected);
+  document.getElementById('objectiveSelectedDate').textContent='Mis objetivos';
+  const items=[...objectiveItems].sort((a,b)=>Number(a.done)-Number(b.done)||String(a.date).localeCompare(String(b.date)));
   if(!items.length){
-    list.innerHTML='<div class="objective-empty">Todavía no tienes objetivos para este día. Pulsa “＋ Agregar” para empezar. 🌱</div>';
+    list.innerHTML='<div class="objective-empty">Todavía no tienes objetivos. Pulsa “＋ Agregar” para empezar. 🌱</div>';
   }else{
     list.innerHTML=items.map(item=>`
       <div class="objective-item">
-        <input type="checkbox" data-objective-done="${objectiveEsc(item.id)}" ${item.done?'checked':''} aria-label="Marcar objetivo como completado">
+        <input type="checkbox" data-objective-done="${objectiveEsc(item.id)}" ${item.done?'checked':''} ${!eligible(item.frequency,item.lastDone)?'disabled':''} aria-label="Marcar objetivo como completado">
         <div class="objective-main">
           <div class="objective-name ${item.done?'completed':''}">${objectiveEsc(item.name)}</div>
+          <div class="objective-meta">+${Number(item.xp)||15} XP ${item.xpAwarded?"· Ganados":""} · ${objectiveEsc(item.frequency)}</div>
           ${item.time?`<div class="objective-meta">🕒 ${objectiveEsc(item.time)}</div>`:''}
           ${item.notes?`<div class="objective-meta">${objectiveEsc(item.notes)}</div>`:''}
           <div class="objective-actions" style="margin-top:7px;justify-content:flex-start">
@@ -317,7 +277,7 @@ function renderObjectiveList(){
   }
   list.querySelectorAll('[data-objective-done]').forEach(input=>input.addEventListener('change',()=>{
     const item=objectiveItems.find(x=>x.id===input.dataset.objectiveDone);
-    if(item){item.done=input.checked;saveObjectives();renderObjectives();}
+    if(item&&eligible(item.frequency,item.lastDone)){item.done=input.checked;if(item.done&&!item.xpAwarded){item.lastDone=dayKey();item.xpAwarded=true;state.xp+=Number(item.xp)||15;save();}saveObjectives();renderObjectives();render();}
   }));
   list.querySelectorAll('[data-objective-edit]').forEach(button=>button.addEventListener('click',()=>showObjectiveForm(button.dataset.objectiveEdit)));
   list.querySelectorAll('[data-objective-delete]').forEach(button=>button.addEventListener('click',()=>{
@@ -325,23 +285,23 @@ function renderObjectiveList(){
     if(item&&confirm(`¿Eliminar el objetivo “${item.name}”?`)){objectiveItems=objectiveItems.filter(x=>x.id!==item.id);saveObjectives();renderObjectives();}
   }));
   const monthPrefix=localDateKey(new Date(objectiveMonth.getFullYear(),objectiveMonth.getMonth(),1)).slice(0,7);
-  const monthItems=objectiveItems.filter(x=>x.date&&x.date.startsWith(monthPrefix));
+  const monthItems=objectiveItems;
   const pending=monthItems.filter(x=>!x.done).length;
   document.getElementById('objectiveMonthCount').textContent=`${pending} pendiente${pending===1?'':'s'}`;
 }
-function renderObjectives(){renderObjectiveCalendar();renderObjectiveList();}
+function renderObjectives(){renderObjectiveList();}
 function showObjectiveForm(id=null){
   const form=document.getElementById('objectiveForm');
   objectiveEditingId=id;
   form.classList.remove('hidden');
-  document.getElementById('objectiveName').value='';
-  document.getElementById('objectiveTime').value='';
+  document.getElementById('objectiveName').value='';document.getElementById('objectiveXP').value=15;
+  document.getElementById('objectiveFrequency').value='Diario';document.getElementById('objectiveTime').value='';
   document.getElementById('objectiveNotes').value='';
   if(id){
     const item=objectiveItems.find(x=>x.id===id);
     if(item){
-      document.getElementById('objectiveName').value=item.name||'';
-      document.getElementById('objectiveTime').value=item.time||'';
+      document.getElementById('objectiveName').value=item.name||'';document.getElementById('objectiveXP').value=item.xp||15;
+      document.getElementById('objectiveFrequency').value=item.frequency||'Una vez';document.getElementById('objectiveTime').value=item.time||'';
       document.getElementById('objectiveNotes').value=item.notes||'';
       document.getElementById('objectiveSaveButton').textContent='Guardar cambios';
     }
@@ -354,30 +314,27 @@ function hideObjectiveForm(){
   document.getElementById('objectiveForm').classList.add('hidden');
   objectiveEditingId=null;
 }
-document.getElementById('objectivePrevMonth').addEventListener('click',()=>{
-  objectiveMonth=new Date(objectiveMonth.getFullYear(),objectiveMonth.getMonth()-1,1);renderObjectives();
-});
-document.getElementById('objectiveNextMonth').addEventListener('click',()=>{
-  objectiveMonth=new Date(objectiveMonth.getFullYear(),objectiveMonth.getMonth()+1,1);renderObjectives();
-});
+
 document.getElementById('objectiveAddButton').addEventListener('click',()=>showObjectiveForm());
 document.getElementById('objectiveCancelButton').addEventListener('click',hideObjectiveForm);
 document.getElementById('objectiveForm').addEventListener('submit',event=>{
   event.preventDefault();
   const name=document.getElementById('objectiveName').value.trim();
   if(!name){document.getElementById('objectiveName').focus();return;}
-  const time=document.getElementById('objectiveTime').value;
+  const xp=Math.max(1,Math.min(100,Number(document.getElementById('objectiveXP').value)||15));
+  const frequency=document.getElementById('objectiveFrequency').value;const time=document.getElementById('objectiveTime').value;
   const notes=document.getElementById('objectiveNotes').value.trim();
   if(objectiveEditingId){
     const item=objectiveItems.find(x=>x.id===objectiveEditingId);
-    if(item){item.name=name;item.time=time;item.notes=notes;}
+    if(item){item.name=name;item.time=time;item.notes=notes;item.xp=xp;item.frequency=frequency;}
   }else{
-    objectiveItems.push({id:'obj_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),date:objectiveSelected,name,time,notes,done:false,createdAt:new Date().toISOString()});
+    objectiveItems.push({id:'obj_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),date:dayKey(),name,time,notes,xp,frequency,done:false,createdAt:new Date().toISOString()});
   }
   saveObjectives();hideObjectiveForm();renderObjectives();
 });
 renderObjectives();
+let displayedDay=dayKey();function refreshDate(){if(displayedDay!==dayKey()){displayedDay=dayKey();render();renderObjectives();}}setInterval(refreshDate,15000);document.addEventListener("visibilitychange",refreshDate);window.addEventListener("focus",refreshDate);
 /* ===== Fin del módulo Objetivos ===== */
 
 </script>
-</body></html>
+<script>let notes=[];try{notes=JSON.parse(localStorage.getItem('nashe_notes_v1')||'[]')}catch{};let editNote=-1;function drawNotes(){localStorage.setItem('nashe_notes_v1',JSON.stringify(notes));const list=document.getElementById('notesList');list.replaceChildren();notes.forEach((n,i)=>{const d=document.createElement('div');d.className='noteitem';if(n.type==='task'){const c=document.createElement('input');c.type='checkbox';c.checked=n.done;c.onchange=()=>{n.done=c.checked;drawNotes()};d.append(c)}const t=document.createElement('span');t.textContent=n.text;t.style.textDecoration=n.done?'line-through':'none';d.append(t);for(const [label,fn] of [['Editar',()=>{editNote=i;document.getElementById('noteText').value=n.text;document.getElementById('noteType').value=n.type}],['Eliminar',()=>{if(confirm('¿Eliminar?')){notes.splice(i,1);editNote=-1;drawNotes()}}]]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;d.append(b)}list.append(d)})}document.getElementById('notesForm').onsubmit=e=>{e.preventDefault();const t=document.getElementById('noteText'),type=document.getElementById('noteType').value;if(!t.value.trim())return;const n={text:t.value.trim(),type,done:false};if(editNote>=0)notes[editNote]=n;else notes.push(n);editNote=-1;t.value='';drawNotes()};drawNotes();</script></body></html>
