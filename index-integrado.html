@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nashe Bloom · Hábitos y ajedrez</title>
+<style>
+:root{color-scheme:dark;--blue:#164de0;--violet:#4b2bbd;--pale:#eef3ff;--muted:#667397}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(145deg,#0b1748,#253da3 55%,#382080);color:#fff}
+header{padding:20px 18px 14px;display:flex;align-items:center;gap:12px}.logo{font-size:35px;color:#a7dcff}h1{font-size:23px;margin:0}.tag{font-size:10px;letter-spacing:3px;opacity:.82;margin-top:2px}
+main{padding:8px 14px 32px;max-width:760px;margin:auto}.hero{padding:20px;border:1px solid #8ba6ff55;border-radius:24px;background:linear-gradient(135deg,#2846a7,#39237e);margin-bottom:16px}
+.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#c9eaff}h2{font-size:22px;line-height:1.2;margin:7px 0}p{line-height:1.5;margin:8px 0}
+.card{background:#f1f4ff;color:#172653;border-radius:25px;padding:17px;margin-bottom:15px}.muted{color:var(--muted)}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.hidden{display:none!important}
+label.field{display:block;font-weight:750;margin:12px 0 6px}input[type=text],input[type=number],select{width:100%;padding:12px 13px;border:1px solid #c8d3f0;border-radius:13px;background:#fff;color:#172653;font-size:16px}
+button{border:1px solid #b5c7ff;background:#fff;color:#17367f;border-radius:22px;padding:11px 14px;font-size:13px;font-weight:750}button.primary{background:#244bd0;color:#fff;border-color:#244bd0}button.danger{border-color:#efb9c2;color:#a52d46}button.small{padding:7px 10px;font-size:12px}
+.level{font-weight:800;color:#1c48c2;font-size:15px}.xpbar{height:12px;background:#d9e1fa;border-radius:20px;overflow:hidden;margin:10px 0 5px}.xpfill{height:100%;width:0;background:linear-gradient(90deg,#164de0,#6b55ef);border-radius:20px}
+.sectiontitle{font-size:20px;margin:0 0 5px}.task{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #dce3f6}.task:last-child{border-bottom:0}
+.task input[type=checkbox]{width:26px;height:26px;accent-color:#254ce2;flex-shrink:0;cursor:pointer;pointer-events:auto;position:relative;z-index:2}.task{cursor:pointer}.task button{position:relative;z-index:3}.taskbody{flex:1;min-width:0}.taskname{font-weight:750;overflow-wrap:anywhere}.taskdesc{font-size:12px;color:#68769a}.points{color:#244bd0;font-weight:800;white-space:nowrap}
+.formgrid{display:grid;grid-template-columns:1fr 90px;gap:9px;align-items:end}.formgrid .full{grid-column:1/-1}.hint{font-size:12px;color:#68769a}.status{font-size:13px;color:#53658c;margin:8px 0}
+#viewer{height:min(48vh,390px);min-height:260px;background:#101943;border-radius:20px;overflow:hidden;position:relative;border:1px solid #d9e4ff}canvas{display:block;width:100%;height:100%}.pill{position:absolute;top:12px;left:12px;background:#0a163dcc;border:1px solid #ffffff33;border-radius:22px;padding:8px 11px;font-size:11px;color:white;z-index:2}
+.rewardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.reward{border:1px solid #d6def4;border-radius:16px;padding:12px;background:#fff}.reward .emoji{font-size:26px}.reward strong{display:block;font-size:14px;margin:4px 0}.reward small{display:block;color:#6b789a;line-height:1.4}.reward.locked{background:#e7ebf7;color:#6f7894}.reward.unlocked{border-color:#6a8df0;background:#e8efff}.reward.equipped{box-shadow:0 0 0 2px #315de2 inset;background:#dfe9ff}.equip-status{font-size:12px;color:#244bd0;font-weight:800;margin-top:6px}
+#toast{font-size:13px;color:#2449bf;font-weight:700;min-height:20px;margin-top:8px}.note{font-size:12px;color:#657397;margin-top:12px}
+@media(min-width:620px){.rewardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Objetivos: módulo independiente, separado de los datos de hábitos */
+.objectives-calendar{margin-top:12px}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.calendar-title{font-weight:850;color:#17367f;text-transform:capitalize}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-weekday{text-align:center;font-size:11px;font-weight:800;color:#68769a;padding:5px 0}
+.calendar-day{min-width:0;min-height:48px;padding:6px 2px;border-radius:12px;border:1px solid #d8e1f7;background:#fff;color:#17367f;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font-size:13px}
+.calendar-day.muted-day{opacity:.42}
+.calendar-day.selected-day{background:#244bd0;color:#fff;border-color:#244bd0}
+.calendar-day.today-day{box-shadow:inset 0 0 0 2px #79b8ff}
+.calendar-dots{display:flex;gap:3px;min-height:5px;justify-content:center;flex-wrap:wrap}
+.calendar-dot{width:5px;height:5px;border-radius:50%;background:#5a78e8}
+.selected-day .calendar-dot{background:#fff}
+.objective-item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #dce3f6}
+.objective-item:last-child{border-bottom:0}
+.objective-item input[type=checkbox]{width:23px;height:23px;accent-color:#244bd0;flex-shrink:0;margin-top:2px}
+.objective-main{flex:1;min-width:0}
+.objective-name{font-weight:800;overflow-wrap:anywhere}
+.objective-name.completed{text-decoration:line-through;opacity:.58}
+.objective-meta{font-size:12px;color:#68769a;margin-top:3px;overflow-wrap:anywhere}
+.objective-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.objective-form{margin-top:12px;padding:12px;background:#e8eeff;border-radius:16px}
+.objective-form input[type=text],.objective-form input[type=time],.objective-form textarea{width:100%;padding:12px;border:1px solid #c8d3f0;border-radius:13px;background:#fff;color:#172653;font:inherit;font-size:16px}
+.objective-form textarea{resize:vertical;min-height:70px}
+.objective-empty{padding:16px 0;color:#68769a;font-size:14px}
+
+</style>
+
+</head>
+<body>
+<header><div class="logo">✦</div><div><h1>Nashe Bloom</h1><div class="tag">YOUR STORY AWAKENS</div></div></header>
+<main>
+<section class="hero"><div class="eyebrow">✦ TU PROGRESO, TU AVENTURA ✦</div><h2 id="heroTitle">Crea tu aventura</h2><p id="heroText">Crea tu perfil y completa hábitos y objetivos para desbloquear piezas de ajedrez.</p></section>
+<section class="card" id="profileCard">
+<h2>Crea tu perfil</h2><p class="muted">Prototipo local: el perfil y el progreso se guardan en este navegador, no en una cuenta online.</p>
+<label class="field" for="adventurerName">Tu nombre</label><input id="adventurerName" type="text" maxlength="28" value="Aventurera">
+<label class="field" for="profilePhoto">Foto de perfil</label><input id="profilePhoto" type="file" accept="image/*"><button class="primary" id="createProfile" style="width:100%;margin-top:15px">Comenzar aventura ✨</button>
+</section>
+<section id="game" class="hidden">
+<section class="card">
+<div class="row between"><img id="avatar" hidden style="width:54px;height:54px;border-radius:50%;object-fit:cover" alt="Foto de perfil"><h2>🌿 Hola, <span id="greetName">Aventurera</span></h2><button class="small" id="editProfile">Editar perfil</button></div>
+
+<div class="row between"><h2>✨ Tu progreso</h2><span class="level" id="levelLabel">Nivel 1</span></div>
+<div class="row between"><span class="muted" id="xpLabel">0 XP total</span><span class="muted" id="nextLabel">50 XP para nivel 2</span></div><div class="xpbar"><div id="xpFill" class="xpfill"></div></div><p class="muted" id="progressText">Tu aventura acaba de comenzar.</p><p class="hint" id="xpGuide">Cada hábito completado suma sus XP. Nivel 2: 50 XP · Nivel 3: 120 XP · Nivel 4: 230 XP · Nivel 5: 350 XP · Nivel 6: 500 XP.</p>
+</section>
+<section class="card">
+<div class="row between"><h2 class="sectiontitle">🌱 Mis hábitos</h2><span class="level" id="habitCount">0 hábitos</span></div>
+<p class="muted">Añade, modifica o elimina tus propios hábitos. Cada hábito tiene su propia recompensa: si completas dos que dan 15 y 25 XP, ganas 40 XP en total. Cada uno cuenta una sola vez por día.</p>
+<form id="habitForm">
+<label class="field" for="habitName">Nombre del hábito</label><input id="habitName" type="text" maxlength="60" placeholder="Ej. Estirar 10 minutos" required>
+<div class="formgrid"><div><label class="field" for="habitXP">XP por completarlo</label><input id="habitXP" type="number" min="1" max="100" value="15" required></div><div><label class="field" for="habitFrequency">Frecuencia</label><select id="habitFrequency"><option value="Diario">Diario</option><option value="Días laborables">Días laborables</option><option value="Semanal">Semanal</option></select></div></div>
+<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="primary" id="saveHabit" type="submit">＋ Agregar hábito</button><button class="small hidden" id="cancelEdit" type="button">Cancelar edición</button></div>
+<input type="hidden" id="editingId" value="">
+</form>
+<p class="hint">Usa «Editar» para cambiar el nombre, los XP o la frecuencia. Los hábitos de ejemplo se pueden editar; los personalizados también se pueden eliminar. Para que el progreso sea justo, cambiar un hábito no vuelve a dar XP por una tarea ya completada hoy.</p>
+<div id="habitList"></div><div id="toast" aria-live="polite"></div>
+</section>
+<section class="card"><h2>♟ Ajedrez 3D</h2><p id="chessProgress"></p><a href="ajedrez-real.html" style="display:block;background:#244bd0;color:white;padding:14px;border-radius:18px;text-align:center;text-decoration:none">Abrir tablero y piezas</a></section>
+
+<section class="card" id="objectivesCard">
+  <div class="row between" style="align-items:flex-start">
+    <div><h2 class="sectiontitle">🗓️ Objetivos</h2><p class="muted">Organiza lo que quieres hacer cada día. Un paso a la vez 💙</p></div>
+    <span class="level" id="objectiveMonthCount">0 pendientes</span>
+  </div>
+  <div class="objectives-calendar">
+    <div class="calendar-head">
+      <button class="small" id="objectivePrevMonth" type="button" aria-label="Mes anterior">‹</button>
+      <div class="calendar-title" id="objectiveMonthLabel">Mes</div>
+      <button class="small" id="objectiveNextMonth" type="button" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="calendar-grid" id="objectiveCalendar">
+      <div class="calendar-weekday">L</div><div class="calendar-weekday">M</div><div class="calendar-weekday">X</div><div class="calendar-weekday">J</div><div class="calendar-weekday">V</div><div class="calendar-weekday">S</div><div class="calendar-weekday">D</div>
+    </div>
+  </div>
+  <div style="margin-top:16px;padding-top:12px;border-top:1px solid #dce3f6">
+    <div class="row between" style="align-items:flex-start"><h3 style="font-size:17px;margin:0" id="objectiveSelectedDate">Objetivos del día</h3><button class="small primary" id="objectiveAddButton" type="button">＋ Agregar</button></div>
+    <div id="objectiveList"></div>
+    <form id="objectiveForm" class="objective-form hidden">
+      <label class="field" for="objectiveName">¿Qué quieres hacer?</label>
+      <input id="objectiveName" type="text" maxlength="100" placeholder="Ej. Preparar mi ropa para mañana" required>
+      <label class="field" for="objectiveXP">XP por completarlo</label><input id="objectiveXP" type="number" min="1" max="100" value="15" required>
+<label class="field" for="objectiveTime">Hora (opcional)</label>
+      <input id="objectiveTime" type="time">
+      <label class="field" for="objectiveNotes">Notas (opcional)</label>
+      <textarea id="objectiveNotes" maxlength="300" placeholder="Detalles o recordatorios"></textarea>
+      <div class="row" style="flex-wrap:wrap;margin-top:10px">
+        <button class="primary" type="submit" id="objectiveSaveButton">Guardar objetivo</button>
+        <button type="button" id="objectiveCancelButton">Cancelar</button>
+      </div>
+    </form>
+    <p class="hint">Los objetivos se guardan en este navegador por separado de tus hábitos. Puedes añadir, editar, completar o eliminar cada uno.</p>
+  </div>
+</section>
+
+</section>
+</main><footer style="text-align:center;padding:0 12px 20px;color:#d7e4ff;font-size:12px">Nashe Bloom · Un paso real a la vez 💙</footer>
+<script>
+const PROFILE_KEY='nasheBloom_profile_demo_v2', STATE_KEY='nasheBloom_profile_progress_v2', LOOK_KEY='nasheBloom_character_look_v1';
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const freshState=()=>({date:dayKey(),xp:0,checks:{},habits:[],equipped:null});
+let profile=null,state=freshState();
+try{profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch(e){}
+try{state=JSON.parse(localStorage.getItem(STATE_KEY)||'null')||freshState()}catch(e){state=freshState()}
+if(!state||typeof state!=='object')state=freshState();
+if(state.date!==dayKey()){state.date=dayKey();state.checks={};}
+if(!state.checks)state.checks={};if(!Array.isArray(state.habits))state.habits=[];if(typeof state.xp!=='number')state.xp=0;
+const defaults=[
+{id:'water',name:'Beber 2 litros de agua',xp:20,frequency:'Diario',created:true},
+{id:'read',name:'Leer 3 páginas',xp:15,frequency:'Diario',created:true},
+{id:'move',name:'Completar tu ejercicio',xp:25,frequency:'Diario',created:true}
+];
+if(!state.defaultOverrides)state.defaultOverrides={};
+
+function allHabits(){return [...defaults.map(h=>({...h,...(state.defaultOverrides[h.id]||{})})),...state.habits]}
+function levelFor(x){if(x>=500)return 6;if(x>=350)return 5;if(x>=230)return 4;if(x>=120)return 3;if(x>=50)return 2;return 1}
+function floorXP(l){return ({1:0,2:50,3:120,4:230,5:350,6:500})[l]||500}
+function ceilXP(l){return ({1:50,2:120,3:230,4:350,5:500,6:650})[l]||650}
+function save(){localStorage.setItem(STATE_KEY,JSON.stringify(state))}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function chessCount(x){let sum=0;return [ ...Array(16).fill(30),...Array(4).fill(60),...Array(4).fill(90),...Array(4).fill(120),200,200,300,300].filter(v=>x>=(sum+=v)).length;}
+let pendingPhoto;document.getElementById("profilePhoto").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await createImageBitmap(f);const cv=document.createElement("canvas");const k=Math.min(1,256/Math.max(im.width,im.height));cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);pendingPhoto=cv.toDataURL("image/jpeg",.8);im.close();if(profile){profile.photo=pendingPhoto;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}}catch{alert("No se pudo abrir la foto");}};
+function render(){
+ if(!profile)return;const avatar=document.getElementById("avatar");avatar.hidden=!profile.photo;if(profile.photo)avatar.src=profile.photo;
+ document.getElementById('profileCard').classList.add('hidden');document.getElementById('game').classList.remove('hidden');
+ document.getElementById('heroTitle').textContent='Tu progreso, '+profile.adventurer;
+ document.getElementById('heroText').textContent='Cada objetivo cumplido te acerca a nuevas piezas.';
+ document.getElementById('greetName').textContent=profile.adventurer;
+ const lvl=levelFor(state.xp),lo=floorXP(lvl),hi=ceilXP(lvl);
+ document.getElementById('levelLabel').textContent='Nivel '+lvl;document.getElementById('xpLabel').textContent=state.xp+' XP total';document.getElementById('nextLabel').textContent=state.xp>=hi?'¡Nivel máximo de prueba!':(hi-state.xp)+' XP para nivel '+(lvl+1);document.getElementById('xpFill').style.width=Math.min(100,((state.xp-lo)/(hi-lo))*100)+'%';
+ document.getElementById('progressText').textContent=lvl===1?'Tu aventura acaba de comenzar.':lvl<3?'¡Vas creciendo! Sigue acumulando XP.':'¡Tu constancia desbloquea nuevas piezas!';
+ renderHabits();document.getElementById('chessProgress').textContent=state.xp+' / 2560 XP · '+chessCount(state.xp)+' de 32 piezas';
+}
+function renderHabits(){
+ const list=document.getElementById('habitList');list.innerHTML='';
+ const habits=allHabits();document.getElementById('habitCount').textContent=habits.length+' hábitos';
+ habits.forEach(h=>{
+  const checked=!!state.checks[h.id],row=document.createElement('div');row.className='task';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=checked;cb.disabled=checked;cb.setAttribute('aria-label','Completar '+h.name);
+  const completeHabit=()=>{if(state.checks[h.id])return;state.checks[h.id]=true;state.xp+=Number(h.xp)||0;save();render();document.getElementById('toast').textContent='¡+'+h.xp+' XP! Hábito completado. 💙';};
+  cb.addEventListener('change',completeHabit);
+  const body=document.createElement('div');body.className='taskbody';
+  body.innerHTML='<div class="taskname">'+safe(h.name)+'</div><div class="taskdesc">'+safe(h.frequency)+' · '+(checked?'Completado hoy':'Objetivo diario')+'</div>';
+  const points=document.createElement('span');points.className='points';points.textContent='+'+h.xp+' XP';
+  row.append(cb,body,points);row.addEventListener('click',ev=>{if(ev.target===row||ev.target===body||ev.target.classList.contains('taskname')||ev.target.classList.contains('taskdesc')){if(!cb.checked&&!cb.disabled){cb.checked=true;completeHabit();}}});
+  {const actions=document.createElement('div');actions.className='row';actions.style.gap='5px';const edit=document.createElement('button');edit.className='small';edit.textContent='Editar';edit.onclick=()=>startEdit(h);actions.append(edit);if(!h.created){const del=document.createElement('button');del.className='small danger';del.textContent='Eliminar';del.onclick=()=>deleteHabit(h);actions.append(del);}row.append(actions);}
+  list.append(row);
+ });
+}
+function startEdit(h){
+ document.getElementById('habitName').value=h.name;document.getElementById('habitXP').value=h.xp;document.getElementById('habitFrequency').value=h.frequency;document.getElementById('editingId').value=h.id;document.getElementById('saveHabit').textContent='Guardar cambios';document.getElementById('cancelEdit').classList.remove('hidden');document.getElementById('habitName').focus();
+}
+function resetHabitForm(){document.getElementById('habitForm').reset();document.getElementById('habitXP').value=15;document.getElementById('editingId').value='';document.getElementById('saveHabit').textContent='＋ Agregar hábito';document.getElementById('cancelEdit').classList.add('hidden')}
+function deleteHabit(h){if(!confirm('¿Eliminar el hábito "'+h.name+'"? El XP ya ganado no se quitará.'))return;state.habits=state.habits.filter(x=>x.id!==h.id);delete state.checks[h.id];save();render();document.getElementById('toast').textContent='Hábito eliminado.'}
+document.getElementById('habitForm').addEventListener('submit',e=>{
+ e.preventDefault();const name=document.getElementById('habitName').value.trim(),xp=Math.max(1,Math.min(100,Number(document.getElementById('habitXP').value)||15)),frequency=document.getElementById('habitFrequency').value,editing=document.getElementById('editingId').value;
+ if(!name)return;
+ if(editing){const h=state.habits.find(x=>x.id===editing);if(h){h.name=name;h.xp=xp;h.frequency=frequency;}else{const base=defaults.find(x=>x.id===editing);if(base)state.defaultOverrides[editing]={name,xp,frequency};}document.getElementById('toast').textContent='Cambios guardados. 💙'}
+ else{state.habits.push({id:'custom-'+Date.now(),name,xp,frequency,created:false});document.getElementById('toast').textContent='¡Hábito agregado! 🌱'}
+ save();resetHabitForm();render();
+});
+document.getElementById('cancelEdit').addEventListener('click',resetHabitForm);
+document.getElementById('createProfile').addEventListener('click',()=>{
+ profile={...profile,adventurer:document.getElementById('adventurerName').value.trim()||'Aventurera'};
+ if(pendingPhoto)profile.photo=pendingPhoto;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));render();
+});
+document.getElementById('editProfile').addEventListener('click',()=>{
+ document.getElementById('adventurerName').value=profile.adventurer;document.getElementById('game').classList.add('hidden');document.getElementById('profileCard').classList.remove('hidden');
+});
+if(profile){document.getElementById('adventurerName').value=profile.adventurer;render()}
+</script>
+<script>
+/* ===== Objetivos con calendario: almacenamiento independiente ===== */
+const OBJECTIVES_KEY='nasheBloom_objectives_calendar_v1';
+let objectiveItems=[];
+try {
+  const storedObjectives=JSON.parse(localStorage.getItem(OBJECTIVES_KEY)||'[]');
+  objectiveItems=Array.isArray(storedObjectives)?storedObjectives:[];
+} catch(e) { objectiveItems=[]; }
+objectiveItems.forEach(item=>{if(item.done&&item.xpAwarded===undefined)item.xpAwarded=true;});
+let objectiveSelected=localDateKey(new Date());
+let objectiveMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let objectiveEditingId=null;
+
+function localDateKey(date){
+  return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+}
+function parseLocalDate(key){
+  const parts=key.split('-').map(Number);
+  return new Date(parts[0],parts[1]-1,parts[2],12,0,0,0);
+}
+function saveObjectives(){
+  try { localStorage.setItem(OBJECTIVES_KEY,JSON.stringify(objectiveItems)); }
+  catch(e) { alert('No se pudieron guardar los objetivos. Revisa el espacio disponible en el navegador.'); }
+}
+function objectiveEsc(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function objectivesForDate(key){
+  return objectiveItems.filter(item=>item.date===key).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+}
+function renderObjectiveCalendar(){
+  const grid=document.getElementById('objectiveCalendar');
+  if(!grid)return;
+  grid.querySelectorAll('.calendar-day').forEach(el=>el.remove());
+  const year=objectiveMonth.getFullYear(), month=objectiveMonth.getMonth();
+  document.getElementById('objectiveMonthLabel').textContent=objectiveMonth.toLocaleDateString('es-MX',{month:'long',year:'numeric'});
+  const first=new Date(year,month,1);
+  const offset=(first.getDay()+6)%7;
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const prevDays=new Date(year,month,0).getDate();
+  const todayKey=localDateKey(new Date());
+  for(let i=0;i<42;i++){
+    let date,belongs=true;
+    if(i<offset){date=new Date(year,month-1,prevDays-offset+i+1);belongs=false;}
+    else if(i>=offset+daysInMonth){date=new Date(year,month+1,i-offset-daysInMonth+1);belongs=false;}
+    else date=new Date(year,month,i-offset+1);
+    const key=localDateKey(date);
+    const items=objectivesForDate(key);
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='calendar-day'+(!belongs?' muted-day':'')+(key===objectiveSelected?' selected-day':'')+(key===todayKey?' today-day':'');
+    btn.setAttribute('aria-label',date.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})+(items.length?`, ${items.length} objetivos`:''));
+    btn.innerHTML=`<span>${date.getDate()}</span><span class="calendar-dots">${items.slice(0,4).map(()=>'<i class="calendar-dot"></i>').join('')}</span>`;
+    btn.addEventListener('click',()=>{
+      objectiveSelected=key;
+      if(date.getMonth()!==objectiveMonth.getMonth()||date.getFullYear()!==objectiveMonth.getFullYear()) objectiveMonth=new Date(date.getFullYear(),date.getMonth(),1);
+      hideObjectiveForm();
+      renderObjectives();
+    });
+    grid.appendChild(btn);
+  }
+}
+function renderObjectiveList(){
+  const list=document.getElementById('objectiveList');
+  const d=parseLocalDate(objectiveSelected);
+  document.getElementById('objectiveSelectedDate').textContent='Objetivos · '+d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  const items=objectivesForDate(objectiveSelected);
+  if(!items.length){
+    list.innerHTML='<div class="objective-empty">Todavía no tienes objetivos para este día. Pulsa “＋ Agregar” para empezar. 🌱</div>';
+  }else{
+    list.innerHTML=items.map(item=>`
+      <div class="objective-item">
+        <input type="checkbox" data-objective-done="${objectiveEsc(item.id)}" ${item.done?'checked':''} aria-label="Marcar objetivo como completado">
+        <div class="objective-main">
+          <div class="objective-name ${item.done?'completed':''}">${objectiveEsc(item.name)}</div>
+          <div class="objective-meta">+${Number(item.xp)||15} XP ${item.xpAwarded?"· Ganados":""}</div>
+          ${item.time?`<div class="objective-meta">🕒 ${objectiveEsc(item.time)}</div>`:''}
+          ${item.notes?`<div class="objective-meta">${objectiveEsc(item.notes)}</div>`:''}
+          <div class="objective-actions" style="margin-top:7px;justify-content:flex-start">
+            <button class="small" type="button" data-objective-edit="${objectiveEsc(item.id)}">Editar</button>
+            <button class="small danger" type="button" data-objective-delete="${objectiveEsc(item.id)}">Eliminar</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  list.querySelectorAll('[data-objective-done]').forEach(input=>input.addEventListener('change',()=>{
+    const item=objectiveItems.find(x=>x.id===input.dataset.objectiveDone);
+    if(item){item.done=input.checked;if(item.done&&!item.xpAwarded){item.xpAwarded=true;state.xp+=Number(item.xp)||15;save();}saveObjectives();renderObjectives();render();}
+  }));
+  list.querySelectorAll('[data-objective-edit]').forEach(button=>button.addEventListener('click',()=>showObjectiveForm(button.dataset.objectiveEdit)));
+  list.querySelectorAll('[data-objective-delete]').forEach(button=>button.addEventListener('click',()=>{
+    const item=objectiveItems.find(x=>x.id===button.dataset.objectiveDelete);
+    if(item&&confirm(`¿Eliminar el objetivo “${item.name}”?`)){objectiveItems=objectiveItems.filter(x=>x.id!==item.id);saveObjectives();renderObjectives();}
+  }));
+  const monthPrefix=localDateKey(new Date(objectiveMonth.getFullYear(),objectiveMonth.getMonth(),1)).slice(0,7);
+  const monthItems=objectiveItems.filter(x=>x.date&&x.date.startsWith(monthPrefix));
+  const pending=monthItems.filter(x=>!x.done).length;
+  document.getElementById('objectiveMonthCount').textContent=`${pending} pendiente${pending===1?'':'s'}`;
+}
+function renderObjectives(){renderObjectiveCalendar();renderObjectiveList();}
+function showObjectiveForm(id=null){
+  const form=document.getElementById('objectiveForm');
+  objectiveEditingId=id;
+  form.classList.remove('hidden');
+  document.getElementById('objectiveName').value='';document.getElementById('objectiveXP').value=15;
+  document.getElementById('objectiveTime').value='';
+  document.getElementById('objectiveNotes').value='';
+  if(id){
+    const item=objectiveItems.find(x=>x.id===id);
+    if(item){
+      document.getElementById('objectiveName').value=item.name||'';document.getElementById('objectiveXP').value=item.xp||15;
+      document.getElementById('objectiveTime').value=item.time||'';
+      document.getElementById('objectiveNotes').value=item.notes||'';
+      document.getElementById('objectiveSaveButton').textContent='Guardar cambios';
+    }
+  }else{
+    document.getElementById('objectiveSaveButton').textContent='Guardar objetivo';
+  }
+  document.getElementById('objectiveName').focus();
+}
+function hideObjectiveForm(){
+  document.getElementById('objectiveForm').classList.add('hidden');
+  objectiveEditingId=null;
+}
+document.getElementById('objectivePrevMonth').addEventListener('click',()=>{
+  objectiveMonth=new Date(objectiveMonth.getFullYear(),objectiveMonth.getMonth()-1,1);renderObjectives();
+});
+document.getElementById('objectiveNextMonth').addEventListener('click',()=>{
+  objectiveMonth=new Date(objectiveMonth.getFullYear(),objectiveMonth.getMonth()+1,1);renderObjectives();
+});
+document.getElementById('objectiveAddButton').addEventListener('click',()=>showObjectiveForm());
+document.getElementById('objectiveCancelButton').addEventListener('click',hideObjectiveForm);
+document.getElementById('objectiveForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const name=document.getElementById('objectiveName').value.trim();
+  if(!name){document.getElementById('objectiveName').focus();return;}
+  const xp=Math.max(1,Math.min(100,Number(document.getElementById('objectiveXP').value)||15));
+  const time=document.getElementById('objectiveTime').value;
+  const notes=document.getElementById('objectiveNotes').value.trim();
+  if(objectiveEditingId){
+    const item=objectiveItems.find(x=>x.id===objectiveEditingId);
+    if(item){item.name=name;item.time=time;item.notes=notes;item.xp=xp;}
+  }else{
+    objectiveItems.push({id:'obj_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),date:objectiveSelected,name,time,notes,xp,done:false,createdAt:new Date().toISOString()});
+  }
+  saveObjectives();hideObjectiveForm();renderObjectives();
+});
+renderObjectives();
+/* ===== Fin del módulo Objetivos ===== */
+
+</script>
+</body></html>
