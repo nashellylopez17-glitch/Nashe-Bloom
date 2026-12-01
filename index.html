@@ -71,7 +71,7 @@ body{background:#0b1533}.card{background:#182950;color:#edf3ff;border:1px solid 
 <div class="row between"><h2>✨ Tu progreso</h2><span class="level" id="levelLabel">Nivel 1</span></div>
 <div class="row between"><span class="muted" id="xpLabel">0 XP total</span><span class="muted" id="nextLabel">50 XP para nivel 2</span></div><div class="xpbar"><div id="xpFill" class="xpfill"></div></div><p class="muted" id="progressText">Tu aventura acaba de comenzar.</p><p class="hint" id="xpGuide">Cada hábito completado suma sus XP. Nivel 2: 50 XP · Nivel 3: 120 XP · Nivel 4: 230 XP · Nivel 5: 350 XP · Nivel 6: 500 XP.</p>
 </section>
-<section class="card"><h2>♟ Mi ajedrez</h2><p id="chessProgress"></p><iframe id="chessFrame" title="Tablero 3D" src="ajedrez-inicio.html"></iframe></section>
+<section class="card"><h2>♟ Mi ajedrez</h2><p id="chessProgress"></p><button id="playChess" disabled style="width:100%;margin:8px 0;padding:14px;background:#245bce;color:white;border:0;border-radius:12px;font-weight:bold">🔒 Jugar partida</button><p id="playHint" style="font-size:14px"></p><iframe id="chessFrame" title="Tablero 3D" src="ajedrez-inicio.html"></iframe></section>
 <section class="card">
 <div class="row between"><h2 class="sectiontitle">🌱 Mis hábitos</h2><span class="level" id="habitCount">0 hábitos</span></div>
 <p class="muted">Añade, modifica o elimina tus propios hábitos. Cada hábito tiene su propia recompensa: si completas dos que dan 15 y 25 XP, ganas 40 XP en total. Cada uno suma XP una vez por período, según su frecuencia.</p>
@@ -149,7 +149,7 @@ function render(){
  const lvl=levelFor(state.xp),lo=floorXP(lvl),hi=ceilXP(lvl);
  document.getElementById('levelLabel').textContent='Nivel '+lvl;document.getElementById('xpLabel').textContent=state.xp+' XP total';document.getElementById('nextLabel').textContent=state.xp>=hi?'¡Nivel máximo de prueba!':(hi-state.xp)+' XP para nivel '+(lvl+1);document.getElementById('xpFill').style.width=Math.min(100,((state.xp-lo)/(hi-lo))*100)+'%';
  document.getElementById('progressText').textContent=lvl===1?'Tu aventura acaba de comenzar.':lvl<3?'¡Vas creciendo! Sigue acumulando XP.':'¡Tu constancia desbloquea nuevas piezas!';
- renderHabits();document.getElementById('chessFrame').contentWindow.postMessage({type:'nashe-xp'},location.origin);document.getElementById('chessProgress').textContent=state.xp+' / 2560 XP · '+chessCount(state.xp)+' de 32 piezas';
+ renderHabits();document.getElementById('chessFrame').contentWindow.postMessage({type:'nashe-xp'},location.origin);document.getElementById('chessProgress').textContent=state.xp+' / 2560 XP · '+chessCount(state.xp)+' de 32 piezas';const play=document.getElementById('playChess');play.disabled=state.xp<2560;play.textContent=play.disabled?'🔒 Jugar partida':'♟ Jugar partida';play.style.opacity=play.disabled?'.55':'1';document.getElementById('playHint').textContent=play.disabled?'Faltan '+(2560-state.xp)+' XP para jugar.':'¡Las 32 piezas son tuyas!';play.onclick=()=>{if(state.xp>=2560)location.href='ajedrez-partida-animada.html'};
 }
 function renderHabits(){
  const list=document.getElementById('habitList');list.innerHTML='';
