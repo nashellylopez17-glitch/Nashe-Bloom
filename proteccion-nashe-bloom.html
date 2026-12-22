@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08152c"><title>Nashe Bloom · Protección</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081023;color:#e6efff;font:16px/1.5 system-ui,sans-serif}main{max-width:580px;margin:auto;padding:24px 17px 48px}h1{font-size:29px;margin:6px 0 10px}h2{font-size:20px;margin:0 0 8px}p{margin:8px 0 13px}.muted{color:#a8bad5}.small{font-size:13px}.ok{color:#69e6ca}.warn{color:#ffd08b}section{background:#111e35;border:1px solid #294167;border-radius:20px;padding:18px;margin:16px 0}button,.action{display:block;width:100%;padding:14px;border:0;border-radius:13px;background:#1765e8;font:inherit;font-weight:700;color:white;text-align:center;text-decoration:none;margin-top:12px}button.secondary{background:#284165}button:disabled{opacity:.45}input[type=file]{display:block;max-width:100%;margin:12px 0}label{display:flex;gap:8px;align-items:flex-start;font-size:14px}input[type=checkbox]{margin-top:4px;accent-color:#1c70ff}#preview{overflow-wrap:anywhere}hr{border:0;border-top:1px solid #314767;margin:17px 0}
+</style></head>
+<body><main>
+<div class="muted small">NASHE BLOOM · SEGURIDAD DE PROGRESO</div>
+<h1>Protege tu aventura 💙</h1>
+<p>Solicita protección para tus datos y conserva una copia fuera de Chrome.</p>
+<p id="global" role="alert"></p>
+<section><h2>1. Almacenamiento protegido</h2>
+<p id="persistStatus" role="status">Comprobando…</p>
+<button id="persist">Activar protección del navegador</button>
+<p class="muted small">Reduce el riesgo de eliminación automática cuando Chrome concede almacenamiento persistente. No impide un borrado manual, pérdida del celular o fallos de la aplicación.</p></section>
+<section><h2>2. Guardar una copia</h2>
+<p id="summary" role="status">Buscando datos…</p><button id="save">Descargar respaldo completo</button><button id="refresh" class="secondary">Actualizar información</button>
+<p id="saveStatus" role="status" class="small"></p><p class="muted small">Guarda el archivo JSON en Descargas y, si deseas, también en tu Google Drive privado. Contiene datos personales: no lo subas al repositorio público. Descarga una copia cada vez que quieras conservar tu progreso.</p>
+</section>
+<section><h2>3. Recuperar una copia</h2>
+<p>Elige un respaldo creado por Nashe Bloom en este sitio. Cierra primero las demás pestañas de Nashe Bloom y la app instalada para que no sobrescriban los cambios.</p>
+<input type="file" id="file" accept=".json,application/json">
+<p id="preview" role="status"></p>
+<div id="confirmArea" hidden>
+<label><input type="checkbox" id="confirm"> Confirmo que este archivo es mío y que quiero reemplazar los registros incluidos. Ya guardé una copia de los datos actuales si los necesito.</label>
+<button id="restore" disabled>Restaurar los datos de este archivo</button>
+</div>
+<p id="restoreStatus" role="status"></p>
+</section>
+<a class="action" href="./index.html">Volver a Nashe Bloom</a>
+</main>
+<script>
+'use strict';
+const ORIGIN='https://nashellylopez17-glitch.github.io';
+const PROFILE='nasheBloom_profile_demo_v2',PROGRESS='nasheBloom_profile_progress_v2';
+const $=id=>document.getElementById(id);
+const allowed=k=>typeof k==='string'&&k.length<=200&&/nashe|bloom/i.test(k);
+let pending=null,hasAccess=false;
+function collect(storage){
+  const records=[];
+  for(let i=0;i<storage.length;i++){
+    const key=storage.key(i);if(!allowed(key))continue;
+    const raw=storage.getItem(key);if(raw!==null)records.push({key,raw});
+  }
+  return records;
+}
+function decode(records,key){try{return JSON.parse(records.find(x=>x.key===key)?.raw??'null')}catch{return null}}
+function describe(records){
+ const profile=decode(records,PROFILE),state=decode(records,PROGRESS);
+ return (profile&&typeof profile==='object'?'Perfil encontrado':'Sin perfil actual')+' · '+(Number.isFinite(state?.xp)?state.xp:'—')+' XP · '+(Array.isArray(state?.habits)?state.habits.length:'—')+' hábitos · '+records.length+' registros';
+}
+function pack(records){return {app:'Nashe Bloom',formatVersion:2,exportedAt:new Date().toISOString(),origin:ORIGIN,records}}
+function unpack(data){
+ if(!data||data.app!=='Nashe Bloom'||data.formatVersion!==2||data.origin!==ORIGIN||!Array.isArray(data.records)||!data.records.length||data.records.length>500)throw Error('El archivo no corresponde a un respaldo compatible de Nashe Bloom.');
+ const seen=new Set();
+ let length=0;
+ for(const r of data.records){
+  if(!r||!allowed(r.key)||typeof r.raw!=='string'||seen.has(r.key))throw Error('El respaldo contiene registros inválidos o duplicados.');
+  seen.add(r.key);length+=r.raw.length;
+ }
+ if(length>10*1024*1024)throw Error('El respaldo es demasiado grande.');
+ for(const key of [PROFILE,PROGRESS]){
+  if(seen.has(key)){
+   const v=decode(data.records,key);
+   if(!v||typeof v!=='object'||Array.isArray(v))throw Error('El perfil o progreso del archivo no es válido.');
+  }
+ }
+ return data.records;
+}
+function restoreRecords(storage,records){
+ const old=new Map(records.map(r=>[r.key,storage.getItem(r.key)]));
+ const changed=[];
+ try{
+  for(const r of records){storage.setItem(r.key,r.raw);changed.push(r.key)}
+  for(const r of records)if(storage.getItem(r.key)!==r.raw)throw Error('No se pudo verificar el dato guardado.');
+ }catch(e){
+  let rollback=true;
+  for(const key of changed.reverse()){
+   try{const before=old.get(key);if(before===null)storage.removeItem(key);else storage.setItem(key,before)}catch{rollback=false}
+  }
+  throw Error(rollback?'No se pudo restaurar la copia; se revirtieron los cambios.':'Restauración incompleta. Conserva tu respaldo y no abras la app hasta revisar los datos.');
+ }
+}
+function download(records){
+ const blob=new Blob([JSON.stringify(pack(records),null,2)],{type:'application/json'});
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='nashe-bloom-respaldo-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
+}
+function refresh(){
+ try{const records=collect(localStorage);$('summary').textContent=describe(records);$('save').disabled=!records.length}catch{$('summary').textContent='No se pudo leer el almacenamiento.';$('save').disabled=true}
+}
+async function showPersist(){
+ if(!navigator.storage?.persisted){$('persistStatus').textContent='Tu navegador no ofrece esta función.';$('persist').disabled=true;return}
+ try{const active=await navigator.storage.persisted();$('persistStatus').textContent=active?'Protección activa en Chrome.':'Protección aún no concedida.';$('persistStatus').className=active?'ok':'warn';$('persist').disabled=active}catch{$('persistStatus').textContent='No se pudo consultar la protección.'}
+}
+$('persist').onclick=async()=>{try{if(!navigator.storage?.persist)throw Error();const granted=await navigator.storage.persist();await showPersist();if(!granted)$('persistStatus').textContent='Chrome no concedió la protección. Tus copias externas son especialmente importantes.'}catch{$('persistStatus').textContent='No se pudo solicitar protección.'}};
+$('refresh').onclick=refresh;
+$('save').onclick=()=>{try{const records=collect(localStorage);if(!records.length)throw Error();download(records);$('saveStatus').textContent='Descarga solicitada. Comprueba que el archivo esté en Descargas.'}catch{$('saveStatus').textContent='No se pudo crear la copia.'}};
+$('file').onchange=async()=>{
+ pending=null;$('confirm').checked=false;$('confirmArea').hidden=true;$('restore').disabled=true;$('restoreStatus').textContent='';
+ try{const f=$('file').files[0];if(!f){$('preview').textContent='';return}if(f.size>25*1024*1024)throw Error('Archivo demasiado grande.');const data=JSON.parse(await f.text());const records=unpack(data);pending=records;$('preview').textContent=describe(records)+' · Fecha: '+(Number.isNaN(Date.parse(data.exportedAt))?'desconocida':new Date(data.exportedAt).toLocaleString('es-MX'));$('confirmArea').hidden=false}catch(e){$('preview').textContent=e.message||'Archivo inválido.'}
+};
+$('confirm').onchange=()=>{$('restore').disabled=!pending||!$('confirm').checked};
+$('restore').onclick=()=>{
+ if(!hasAccess||!pending||!$('confirm').checked)return;
+ try{restoreRecords(localStorage,pending);$('restoreStatus').textContent='¡Respaldo restaurado y verificado! Abre Nashe Bloom nuevamente.';$('restoreStatus').className='ok';$('confirmArea').hidden=true;pending=null;refresh()}
+ catch(e){$('restoreStatus').textContent=e.message;$('restoreStatus').className='warn'}
+};
+if(location.origin!==ORIGIN){
+ $('global').textContent='Abre la herramienta publicada en GitHub Pages desde tu Chrome habitual. Un archivo local no puede acceder a los datos originales.';
+ for(const id of ['persist','save','refresh','file','restore'])$(id).disabled=true;
+}else{
+ hasAccess=true;refresh();showPersist();
+}
+</script></body></html>
