@@ -190,7 +190,25 @@ function calendarStats(days,today,start){const sorted=[...new Set(days.filter(x=
  const first=thisMonday<start?start:thisMonday,last=dateOffset(thisMonday,6);let weekDone=0,weekTarget=0;for(let date=first;date<=last;date=dateOffset(date,1)){weekTarget++;if(have.has(date))weekDone++}
  let run=0,end=have.has(today)?today:dateOffset(today,-1);while(have.has(end)){run++;end=dateOffset(end,-1)}return {days:sorted,weeks,current:run,weekDone,weekTarget,monday:thisMonday,start}}
 function constancyStats(days,today=dayKey(),start=getConstancy().startedAt){return calendarStats(days,today,start)}
-function recordConstancy(){const c=getConstancy(),today=dayKey();if(!state.constancy||!validDay(state.constancy.startedAt)){state.constancy=c;save()}if(c.days.includes(today))return;const due=allHabits().filter(h=>state.lastDone[h.id]===today||eligible(h.frequency,state.lastDone[h.id]));if(!due.length||!due.every(h=>state.lastDone[h.id]===today))return;state.constancy={...c,days:[...c.days,today]};save();}
+function recordConstancy(){
+ const c=getConstancy(),today=dayKey(),days=new Set(c.days);
+ // A day counts when at least one habit was completed. Restore only dated habit records.
+ const add=date=>{if(validDay(date)&&date>=c.startedAt&&date<=today)days.add(date)};
+ for(const h of allHabits())add(state.lastDone[h.id]);
+ try{
+  const log=JSON.parse(localStorage.getItem('nashe_monthly_v1')||'null');
+  if(log&&log.events&&typeof log.events==='object'){
+   for(const event of Object.values(log.events)){
+    if(event&&typeof event.id==='string'&&event.id.startsWith('h:'))add(event.date);
+   }
+  }
+ }catch{}
+ const updated=[...days].sort();
+ if(!state.constancy||!validDay(state.constancy.startedAt)||!Array.isArray(state.constancy.days)||updated.length!==c.days.length){
+  state.constancy={...state.constancy,...c,days:updated};
+  save();
+ }
+}
 const bloomPalette=[["Azul marino","#081b38","#0036b8"],["Esmeralda","#126847","#14a96a"],["Amatista","#623b96","#9954e8"],["Rubí","#912944","#b51238"],["Oro","#80601b","#e4b947"],["Turquesa","#127b87","#14c9c4"],["Coral","#b4503d","#ff745e"],["Índigo","#3c4ca4","#6559ef"],["Grafito","#3c475a","#667789"],["Cuarzo rosa","#9d4976","#f08abb"],["Cobalto","#165aa2","#2676ef"],["Bosque","#36592e","#70a74c"],["Plata","#596b80","#c4d3df"],["Cobre","#80503a","#cb8456"],["Lavanda","#746292","#c4a0f4"],["Menta","#287d71","#6fe6ba"],["Naranja fuego","#ac491b","#f48a20"],["Vino","#5f244a","#923b83"],["Oliva","#677024","#b5c650"],["Perla","#7e8798","#f1e8dc"],["Magenta","#813265","#df4db5"],["Hielo","#42758d","#99e6f9"],["Granate","#5e2026","#a84b4c"],["Negro ónix","#21252c","#333d4b"]];
 function bloomColor(i){return bloomPalette[i]||['Edición '+(i+1),'hsl('+Math.round(i*137.508%360)+',56%,34%)','hsl('+Math.round(i*137.508%360)+',75%,57%)']}
 function pieceColor(i){if(i===0)return ['Rojo rubí','#79051f'];if(i===1)return ['Azul eléctrico','#0036b8'];const c=bloomColor(i-1);return [c[0],c[2]]}
