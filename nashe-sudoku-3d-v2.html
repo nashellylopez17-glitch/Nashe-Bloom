@@ -3,7 +3,7 @@
 <script>if(new URLSearchParams(location.search).get('preview')==='1')document.documentElement.dataset.preview='1';</script>
 <style>
 :root{color-scheme:dark;--red:#ff284e;--blue:#2877e9}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#32172b,#08152c 48%);color:#ebf3ff;font:16px system-ui;text-align:center}main{max-width:650px;margin:auto;padding:12px}header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 2px 16px;border-bottom:1px solid #86415a}h1{font-size:22px;margin:0}a{color:#b7d5ff;text-decoration:none}#board{width:100%;height:clamp(280px,47dvh,470px);position:relative;background:#08152c;border:1px solid #334764;border-radius:16px;overflow:hidden;touch-action:none;margin:12px 0}canvas{display:block;width:100%;height:100%;touch-action:none}#message{color:#b9d2f0;min-height:1.5em;font-size:14px;margin:9px 0}#keys{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:12px 0}button{border:1px solid #527aa8;border-radius:10px;background:#173b75;color:#eff6ff;min-height:44px;padding:8px 10px;font:700 14px system-ui;box-shadow:inset 0 -2px #ff284e80;cursor:pointer}#keys button{font-size:18px;padding:6px 0}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:2px solid #91caff;outline-offset:2px}.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}#locked{padding:18px 0;color:#bfd3ed}#fallback{position:absolute;inset:0;display:grid;place-content:center;padding:20px;color:#b7d5ff;font-size:14px}[hidden]{display:none!important}html[data-preview="1"],html[data-preview="1"] body,html[data-preview="1"] main{height:100%;overflow:hidden;padding:0;margin:0;max-width:none;background:#08152c}html[data-preview="1"] #board{height:100%;margin:0;border:0;border-radius:0}html[data-preview="1"] header,html[data-preview="1"] #message,html[data-preview="1"] #locked,html[data-preview="1"] #controls{display:none!important}
-</style></head><body><main><header><a href="./index.html">← Volver</a><h1>Sudoku 3D</h1><span>✦</span></header><div id="board"><div id="fallback">Cargando Sudoku…</div></div><p id="locked" hidden>🔒 Disponible al completar tu segunda semana de Constancia.</p><p id="message" role="status">Toca una casilla y elige un número. Arrastra para girar; pellizca para acercar.</p><section id="controls" hidden><div id="keys" aria-label="Números"></div><div class="controls"><button id="erase">Borrar</button><button id="undo">Deshacer</button><button id="check">Comprobar</button><button id="new">Nuevo</button></div></section></main>
+</style></head><body><main><header><a href="./index.html">← Volver</a><h1>Sudoku 3D</h1><span>✦</span></header><div id="board"><div id="fallback">Cargando Sudoku…</div></div><p id="locked" hidden>🔒 Disponible al acumular 14 días de Constancia.</p><p id="message" role="status">Toca una casilla y elige un número. Arrastra para girar; pellizca para acercar.</p><section id="controls" hidden><div id="keys" aria-label="Números"></div><div class="controls"><button id="erase">Borrar</button><button id="undo">Deshacer</button><button id="check">Comprobar</button><button id="new">Nuevo</button></div></section></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -12,12 +12,27 @@ let saved={};try{saved=JSON.parse(localStorage.getItem('nasheBloom_profile_progr
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};function dateOffset(key,offset){const d=new Date(key+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)}
 function validDay(x){return typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T12:00:00Z'))}
 function mondayOf(key){return dateOffset(key,-((new Date(key+'T12:00:00Z').getUTCDay()+6)%7))}
-function calendarStats(days,today,start){const sorted=[...new Set(days.filter(x=>validDay(x)&&x<=today))].sort();start=validDay(start)&&start<=today?start:(sorted[0]||today);const have=new Set(sorted),thisMonday=mondayOf(today);let weeks=0;
- for(let mon=mondayOf(start);mon<thisMonday;mon=dateOffset(mon,7)){const first=mon<start?start:mon,last=dateOffset(mon,6);let complete=true;for(let d=first;d<=last;d=dateOffset(d,1))if(!have.has(d)){complete=false;break}if(complete)weeks++}
- const first=thisMonday<start?start:thisMonday,last=dateOffset(thisMonday,6);let weekDone=0,weekTarget=0;for(let date=first;date<=last;date=dateOffset(date,1)){weekTarget++;if(have.has(date))weekDone++}
- let run=0,end=have.has(today)?today:dateOffset(today,-1);while(have.has(end)){run++;end=dateOffset(end,-1)}return {days:sorted,weeks,current:run,weekDone,weekTarget,monday:thisMonday,start}}
-function rewardWeeks(){const c=saved.constancy||{};return calendarStats(Array.isArray(c.days)?c.days:[],today(),c.startedAt).weeks}
-const unlocked=rewardWeeks()>=2,interactive=unlocked&&!preview;
+function calendarStats(days,today,start,storedCredit,legacySeen=0){
+ const sorted=[...new Set(days.filter(x=>validDay(x)&&x<=today))].sort();
+ start=validDay(start)&&start<=today?start:(sorted[0]||today);
+ const earned=sorted.filter(d=>d>=start),have=new Set(earned),thisMonday=mondayOf(today);
+ let perfectWeeks=0,partialCredit=0;
+ for(let mon=mondayOf(start);mon<=thisMonday;mon=dateOffset(mon,7)){
+  const first=mon<start?start:mon,last=dateOffset(mon,6);
+  if(last>today)continue;
+  let complete=true;for(let d=first;d<=last;d=dateOffset(d,1)){if(!have.has(d)){complete=false;break}}
+  if(complete&&first===mon)perfectWeeks++;
+  // Grandfather only an originally unlocked partial opening week.
+  else if(complete&&mon<thisMonday&&first!==mon)partialCredit=Math.round((Date.parse(first+'T12:00:00Z')-Date.parse(mon+'T12:00:00Z'))/86400000);
+ }
+ const credit=Number.isInteger(storedCredit)&&storedCredit>=0?storedCredit:Math.max(partialCredit,Math.max(0,Number.isInteger(legacySeen)?legacySeen:0)*7-earned.length,0);
+ const totalDays=earned.length,creditedDays=totalDays+credit,weeks=Math.floor(creditedDays/7),colorCount=weeks+perfectWeeks;
+ let weekDone=0;for(let i=0;i<7;i++)if(have.has(dateOffset(thisMonday,i)))weekDone++;
+ let run=0,end=have.has(today)?today:dateOffset(today,-1);while(have.has(end)){run++;end=dateOffset(end,-1)}
+ return {days:sorted,weeks,perfectWeeks,colorCount,totalDays,creditedDays,credit,remaining:7-creditedDays%7,current:run,weekDone,weekTarget:7,monday:thisMonday,start};
+}
+function rewardStats(){const c=saved.constancy||{};return calendarStats(Array.isArray(c.days)?c.days:[],today(),c.startedAt,saved.rewardLegacyCredit,saved.rewardCelebratedWeeks)}
+const unlocked=rewardStats().weeks>=2,interactive=unlocked&&!preview;
 const seed='530070000600195000098000060800060003400803001700020006060000280000419005000080079'.split('').map(Number);
 const solution='534678912672195348198342567859761423426853791713924856961537284287419635345286179'.split('').map(Number);
 const key='nasheBloom_sudoku_v1';
